@@ -1,39 +1,52 @@
-import http.server
-import socketserver
-import webbrowser
+# server.py
+"""
+Gurgaon Real Estate Analytics & AI Platform Server Launcher.
+Ensures data pipeline and ML models are generated, then launches Flask web server.
+"""
+
 import os
-import subprocess
 import sys
+import subprocess
+import webbrowser
 
-PORT = 8000
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
-
-class Handler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=DIRECTORY, **kwargs)
+PORT = 5000
 
 def run_server():
-    # Check if data json exists, if not generate it
+    print("==================================================")
+    print("  GURUGRAM REAL ESTATE ANALYTICS & AI PLATFORM")
+    print("==================================================")
+
+    # 1. Check data JSON file
     json_path = os.path.join(DIRECTORY, 'dashboard_data.json')
     if not os.path.exists(json_path):
-        print("dashboard_data.json not found. Generating data by running main.py...")
+        print("[+] dashboard_data.json not found. Generating dataset with main.py...")
         try:
-            subprocess.run([sys.executable, 'main.py'], check=True)
+            subprocess.run([sys.executable, os.path.join(DIRECTORY, 'main.py')], check=True)
         except Exception as e:
-            print(f"Error running main.py: {e}")
+            print(f"[!] Error running main.py: {e}")
             sys.exit(1)
-        
-    # Start web server
-    socketserver.TCPServer.allow_reuse_address = True
+
+    # 2. Check ML model files
+    model_path = os.path.join(DIRECTORY, 'backend', 'models', 'random_forest.pkl')
+    if not os.path.exists(model_path):
+        print("[+] Machine Learning model not found. Training RandomForest model with train_models.py...")
+        try:
+            subprocess.run([sys.executable, os.path.join(DIRECTORY, 'train_models.py')], check=True)
+        except Exception as e:
+            print(f"[!] Error running train_models.py: {e}")
+
+    # 3. Launch Flask server
+    print(f"[*] Starting Gurgaon Real Estate Server at http://localhost:{PORT}")
+    webbrowser.open(f"http://localhost:{PORT}")
+
+    app_path = os.path.join(DIRECTORY, 'backend', 'app.py')
     try:
-        with socketserver.TCPServer(("", PORT), Handler) as httpd:
-            print(f"Serving Gurgaon Real Estate Dashboard at http://localhost:{PORT}")
-            print("Press Ctrl+C to stop the server.")
-            # Open in browser
-            webbrowser.open(f"http://localhost:{PORT}")
-            httpd.serve_forever()
+        subprocess.run([sys.executable, app_path], check=True)
+    except KeyboardInterrupt:
+        print("\nServer stopped.")
     except Exception as e:
-        print(f"Error starting server: {e}")
+        print(f"❌ Error running server: {e}")
 
 if __name__ == '__main__':
     run_server()

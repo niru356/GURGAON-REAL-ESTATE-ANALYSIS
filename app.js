@@ -651,3 +651,117 @@ function updateExplorer() {
     sortProperties();
     renderProperties();
 }
+
+// CSV Export functionality
+function exportToCSV() {
+    if (!filteredProperties || filteredProperties.length === 0) {
+        alert('No properties available to export.');
+        return;
+    }
+
+    const headers = ['Locality', 'Property Type', 'BHK', 'Area (SqFt)', 'Price (INR)', 'Rate per SqFt', 'Status', 'Builder'];
+    const csvRows = [headers.join(',')];
+
+    filteredProperties.forEach(p => {
+        const row = [
+            `"${(p.l || '').replace(/"/g, '""')}"`,
+            `"${(p.t || '').replace(/"/g, '""')}"`,
+            p.bhk || '',
+            p.a || 0,
+            p.p || 0,
+            p.r || 0,
+            `"${(p.s || '').replace(/"/g, '""')}"`,
+            `"${(p.b || '').replace(/"/g, '""')}"`
+        ];
+        csvRows.push(row.join(','));
+    });
+
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `gurgaon_real_estate_export_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Smart Property Recommender Modal Handler
+function setupRecommenderAndExport() {
+    const exportBtn = document.getElementById('export-csv-btn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', exportToCSV);
+    }
+
+    const findMatchesBtn = document.getElementById('find-matches-btn');
+    const modal = document.getElementById('recommendations-modal');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const container = document.getElementById('recommendations-container');
+
+    if (findMatchesBtn && modal && container) {
+        findMatchesBtn.addEventListener('click', async () => {
+            const budgetCr = parseFloat(document.getElementById('rec-budget').value) || 3.5;
+            const bhk = parseInt(document.getElementById('rec-bhk').value) || 3;
+            const budgetInr = budgetCr * 10000000;
+
+            findMatchesBtn.disabled = true;
+            findMatchesBtn.textContent = 'Searching Matches...';
+
+            try {
+                const resp = await fetch('/api/recommend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ budget: budgetInr, bhk: bhk, min_area: 1000 })
+                });
+                const data = await resp.json();
+                const recs = data.recommendations || [];
+
+                if (recs.length === 0) {
+                    container.innerHTML = `<p style="color: var(--text-secondary); text-align: center; grid-column: 1/-1;">No properties found within specified budget criteria.</p>`;
+                } else {
+                    container.innerHTML = recs.map(p => `
+                        <div class="property-card glass hover-card">
+                            <div class="card-top">
+                                <span class="property-type-tag">${p.property_type}</span>
+                                <span class="card-status-pill status-ready">${p.status}</span>
+                            </div>
+                            <h3 class="property-title">${p.bhk} BHK ${p.property_type} in ${p.locality}</h3>
+                            <div class="property-details-row">
+                                <div class="detail-item"><span class="detail-lbl">Area</span><span class="detail-val">${p.area.toLocaleString()} SqFt</span></div>
+                                <div class="detail-item"><span class="detail-lbl">Rate</span><span class="detail-val">₹${p.rate_per_sqft.toLocaleString()}/sf</span></div>
+                            </div>
+                            <div class="card-bottom">
+                                <span class="price-val-card">${p.formatted_price}</span>
+                                <span class="bhk-badge">${p.builder || 'Gurgaon'}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                modal.style.display = 'flex';
+            } catch (err) {
+                console.error('Recommender error:', err);
+            } finally {
+                findMatchesBtn.disabled = false;
+                findMatchesBtn.textContent = 'Get Top Recommended Properties';
+            }
+        });
+
+        if (closeModalBtn) {
+            closeModalBtn.addEventListener('click', () => {
+                modal.style.display = 'none';
+            });
+        }
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    }
+}
+
+// Call extra handlers after DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(setupRecommenderAndExport, 500);
+});
+

@@ -6,7 +6,38 @@ import matplotlib.pyplot as plt
 # LOAD DATA
 # ==========================
 
-df = pd.read_csv(r'C:\Users\TUF\Downloads\data of gurugram real Estate.csv')
+# Search for CSV file in local paths first, then fall back to absolute path or dashboard_data.json
+import os
+import json
+
+csv_candidates = [
+    os.path.join(os.path.dirname(__file__), 'data', 'data of gurugram real Estate.csv'),
+    os.path.join(os.path.dirname(__file__), 'data of gurugram real Estate.csv'),
+    r'C:\Users\TUF\Downloads\data of gurugram real Estate.csv'
+]
+
+data_loaded = False
+for csv_path in csv_candidates:
+    if os.path.exists(csv_path):
+        print(f"Loading dataset from: {csv_path}")
+        df = pd.read_csv(csv_path)
+        data_loaded = True
+        break
+
+if not data_loaded:
+    json_path = os.path.join(os.path.dirname(__file__), 'dashboard_data.json')
+    if os.path.exists(json_path):
+        print(f"Loading fallback dataset from: {json_path}")
+        with open(json_path, 'r', encoding='utf-8') as f:
+            jdata = json.load(f)
+        df = pd.DataFrame(jdata['properties'])
+        # Map compact keys back to column names if loading from json
+        key_map = {'p': 'price', 'a': 'area', 'r': 'rate_per_sqft', 'l': 'locality', 't': 'property_type', 's': 'status', 'bhk': 'bhk', 'rera': 'rera_approval', 'b': 'builder_name'}
+        df = df.rename(columns=key_map)
+        data_loaded = True
+
+if not data_loaded:
+    raise FileNotFoundError("Could not find property dataset CSV or dashboard_data.json")
 
 print("Dataset Loaded Successfully")
 print(df.head())

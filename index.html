@@ -3,13 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gurgaon Real Estate Analytics Dashboard</title>
+    <title>Gurgaon Real Estate Analytics & AI Platform</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Leaflet.js GeoJSON Map CDN -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
     <!-- Glow Background Blobs -->
@@ -26,7 +31,7 @@
                 <div class="logo-icon">✨</div>
                 <div class="brand-name">
                     <h2>GURUGRAM</h2>
-                    <span class="badge">Real Estate Analysis</span>
+                    <span class="badge">Real Estate AI Platform</span>
                 </div>
             </div>
             
@@ -94,8 +99,8 @@
             </div>
             
             <div class="sidebar-footer">
-                <p>Designed for Gurgaon Real Estate</p>
-                <span class="version">v1.0.0</span>
+                <p>Designed for Gurgaon Real Estate Analytics</p>
+                <span class="version">v2.0.0 AI Edition</span>
             </div>
         </aside>
 
@@ -104,8 +109,8 @@
             <!-- Header -->
             <header class="header glass">
                 <div class="header-left">
-                    <h1>Gurgaon Property Market Insights</h1>
-                    <p>Interactive dashboard visualizing over 14,200 real estate properties in Gurugram, India.</p>
+                    <h1>Gurgaon Property Market Insights & AI Valuation</h1>
+                    <p>Interactive platform visualizing over 14,200 properties in Gurugram with Random Forest AI Valuation.</p>
                 </div>
                 <div class="header-right">
                     <div class="quick-stat-pill">
@@ -206,6 +211,156 @@
                 </div>
             </section>
 
+            <!-- Interactive GeoJSON Sector Map Section -->
+            <section class="map-section glass">
+                <div class="section-header">
+                    <h2>🗺️ Gurgaon Sector Price Map & Heatmap</h2>
+                    <p>Click on any sector polygon to view locality metrics, average rate per sq ft, and inventory size.</p>
+                </div>
+                <div class="map-wrapper">
+                    <div id="map"></div>
+                </div>
+            </section>
+
+            <!-- AI Property Valuation & Insights Grid -->
+            <section class="ai-grid">
+                <!-- AI Price Predictor Card -->
+                <div class="ai-card glass">
+                    <div class="ai-card-header">
+                        <div class="header-badge-row">
+                            <div class="ai-badge">🤖 AI Ensemble Valuation Engine</div>
+                            <div class="telemetry-badge" id="telemetry-badge">Model R²: 90.3% | 11.7k+ Records</div>
+                        </div>
+                        <h2>Gurgaon Real Estate AI Price Predictor</h2>
+                        <p>Trained on 11,700+ authentic Gurgaon listings with HistGradientBoosting & Random Forest Ensemble.</p>
+                    </div>
+
+                    <form id="prediction-form" class="prediction-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pred-bhk">BHK Configuration</label>
+                                <select id="pred-bhk">
+                                    <option value="1">1 BHK</option>
+                                    <option value="2">2 BHK</option>
+                                    <option value="3" selected>3 BHK</option>
+                                    <option value="4">4 BHK</option>
+                                    <option value="5">5 BHK / Penthouse</option>
+                                    <option value="6">6+ BHK Luxury Suite</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="pred-area">Super Area (Sq. Ft.)</label>
+                                <input type="number" id="pred-area" value="2200" min="250" max="25000" step="50">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pred-locality">Locality / Sector Corridor</label>
+                                <select id="pred-locality">
+                                    <option value="sector 42" selected>Sector 42 (DLF Camellias / Golf Course Rd)</option>
+                                    <option value="sector 54">Sector 54 (Golf Course Rd)</option>
+                                    <option value="sector 65">Sector 65 (Golf Course Ext Rd)</option>
+                                    <option value="sector 24">Sector 24 (Cyber City / Phase 3)</option>
+                                    <option value="sector 102">Sector 102 (Dwarka Expressway)</option>
+                                    <option value="sohna road">Sohna Road Corridor</option>
+                                    <option value="sector 82">Sector 82 (New Gurgaon)</option>
+                                    <option value="sector 56">Sector 56 (Huda Market Hub)</option>
+                                    <option value="sector 48">Sector 48 (Vipul World)</option>
+                                    <option value="sector 67">Sector 67 (Golf Course Ext)</option>
+                                    <option value="sector 109">Sector 109 (Dwarka Expressway)</option>
+                                    <option value="sector 33">Sector 33 (Subhash Chowk)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="pred-type">Property Class</label>
+                                <select id="pred-type">
+                                    <option value="apartment" selected>High-Rise Apartment</option>
+                                    <option value="builder floor">Independent Builder Floor</option>
+                                    <option value="penthouse">Luxury Penthouse</option>
+                                    <option value="independent house">Villa / Gated House</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pred-status">Construction Status</label>
+                                <select id="pred-status">
+                                    <option value="ready to move" selected>Ready to Move (Immediate)</option>
+                                    <option value="under construction">Under Construction</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="pred-builder">Developer Prestige Tier</label>
+                                <select id="pred-builder">
+                                    <option value="dlf" selected>DLF (Ultra Luxury Benchmark)</option>
+                                    <option value="m3m">M3M India</option>
+                                    <option value="emaar">Emaar India</option>
+                                    <option value="godrej">Godrej Properties</option>
+                                    <option value="central park">Central Park</option>
+                                    <option value="puri">Puri Construction</option>
+                                    <option value="signature global">Signature Global</option>
+                                    <option value="independent">Independent / Local Builder</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="predict-btn" class="btn btn-primary btn-full">
+                            <span>🚀 Run AI Property Valuation & Analysis</span>
+                        </button>
+                    </form>
+
+                    <div id="prediction-result" class="prediction-result-box" style="display: none;"></div>
+                </div>
+
+                <!-- AI Market Insights & Recommendation Widget -->
+                <div class="ai-card glass">
+                    <div class="ai-card-header">
+                        <div class="ai-badge badge-purple">💡 Market Intelligence</div>
+                        <h2>Smart Recommender & Insights</h2>
+                        <p>Dynamic market analytics and personalized property matching.</p>
+                    </div>
+
+                    <div class="insights-box">
+                        <h3>Key Market Drivers</h3>
+                        <ul id="insights-list" class="insights-list">
+                            <li>Loading live market analytics...</li>
+                        </ul>
+                    </div>
+
+                    <div class="recommender-box">
+                        <h3>Find My Best Property Match</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="rec-budget">Max Budget (Crores)</label>
+                                <input type="number" id="rec-budget" value="3.5" min="0.5" max="30" step="0.5">
+                            </div>
+                            <div class="form-group">
+                                <label for="rec-bhk">Desired BHK</label>
+                                <select id="rec-bhk">
+                                    <option value="2">2 BHK</option>
+                                    <option value="3" selected>3 BHK</option>
+                                    <option value="4">4 BHK</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="find-matches-btn" class="btn btn-secondary btn-full">Get Top Recommended Properties</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Property Recommendation Modal / Drawer Container -->
+            <div id="recommendations-modal" class="modal" style="display: none;">
+                <div class="modal-content glass">
+                    <div class="modal-header">
+                        <h3>🎯 Top Property Matches</h3>
+                        <button id="close-modal-btn" class="close-btn">&times;</button>
+                    </div>
+                    <div id="recommendations-container" class="properties-grid modal-grid"></div>
+                </div>
+            </div>
+
             <!-- Charts Section Grid -->
             <section class="charts-grid">
                 <!-- Chart 1: Localities -->
@@ -261,6 +416,14 @@
                         <p id="explorer-count">Showing 0 of 0 properties matching filters</p>
                     </div>
                     <div class="explorer-controls">
+                        <button id="export-csv-btn" class="btn btn-secondary">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Export CSV
+                        </button>
                         <div class="sorting-wrapper">
                             <label for="sort-select">Sort By</label>
                             <select id="sort-select">
@@ -289,6 +452,8 @@
     </div>
 
     <!-- Scripts -->
+    <script src="map.js"></script>
+    <script src="prediction.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
